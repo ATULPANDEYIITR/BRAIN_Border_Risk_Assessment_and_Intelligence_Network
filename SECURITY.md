@@ -29,3 +29,10 @@ Please do not disclose suspected vulnerabilities in a public issue. Use GitHub's
 - The container runs as a non-root user and Compose publishes only to host loopback.
 
 These safeguards reduce common risks but do not make the prototype appropriate for internet-facing or classified use.
+
+## Phase 2 audit and analytics limitations
+
+The audit event table is append-only through ordinary application SQL statements; SQLite triggers reject UPDATE and DELETE operations. This does not protect against an administrator who can modify the database file, remove triggers, replace the database, or alter application code. The actor field is an unattributed local-operator label, not a verified identity. Do not use this feature as a compliance-grade audit trail or chain of custody.
+
+Trend data uses coarse counts and dates, not individual tracks or coordinates. Quality flags are advisory and require human review. Possible duplicate matching uses only sector/category/day and can group distinct observations; never auto-merge based on these flags.
+
