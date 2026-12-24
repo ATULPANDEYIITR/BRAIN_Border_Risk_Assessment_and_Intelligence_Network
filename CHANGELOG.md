@@ -2,6 +2,21 @@
 
 All notable project changes are documented here.
 
+## [1.1.0] - 2026-12-24
+
+### Added
+- UTC daily activity analytics with 7, 30, and 90 day windows.
+- Data-quality review prompts for stale, low-confidence, missing-source, and possible-duplicate records.
+- Transactional append-only application events for seeded, created, and changed-status observations.
+- Dashboard trend visualisation, review-integrity panel, and recent activity feed.
+- Schema version 2 with additive audit tables, indexes, and update/delete guard triggers.
+- Additional repository and HTTP integration coverage.
+
+### Security and interpretation
+- Audit actor attribution is explicitly marked unauthenticated and must not be treated as a tamper-proof or compliance audit log.
+- Duplicate candidates are review prompts, not proof that two observations are the same event.
+- Trend counts are descriptive history, not forecasts or incident probabilities.
+
 ## [1.0.0] - 2026-12-24
 
 ### Added
