@@ -114,6 +114,36 @@ curl -X POST http://127.0.0.1:8000/api/v1/observations \
 
 The API rejects unknown fields, invalid categories/statuses, naive or future timestamps, coordinates in text fields, invalid score inputs, non-JSON payloads, and request bodies larger than 16 KB. Database queries are parameterised. No CORS access is enabled.
 
+## Advanced analytics and review integrity
+
+Phase 2 adds analytical views that summarise the observation register without introducing individual-level profiling or geospatial targeting.
+
+### Activity trends
+The activity chart supports 7, 30, and 90 day windows. It groups records by UTC occurrence date and reports daily recorded totals, current active/closed counts, and average current triage score. Empty days are included for a continuous timeline. This is descriptive history, not a forecast.
+
+### Data-quality review prompts
+- Active records older than 30 days.
+- Active records with analyst confidence below 0.50.
+- Active records without a non-identifying source label.
+- Possible duplicate groups based on the same coarse sector, category, and UTC occurrence day.
+
+Possible duplicates are review candidates, not confirmed duplicates. Distinct reports can legitimately occur in the same sector on the same day.
+
+### Application event history
+Record creation, synthetic demo seeding, and status transitions append an event to the SQLite audit table in the same transaction as the corresponding record change. Audit events contain record ID, coarse sector/category, event time, status transition, and a fixed actor label. Raw observation descriptions are not copied into audit events. SQLite triggers reject ordinary UPDATE/DELETE statements against audit rows.
+
+**Audit limitation:** this is an application-level history aid, not a tamper-proof audit system. Operator identities are not authenticated; the actor value is explicitly unattributed. A person with database ownership can modify the database or remove its triggers. Do not treat this history as a compliance record or evidence chain.
+
+### Advanced API endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/v1/analytics/trends?days=30 | Daily aggregate trend for 7–90 days. |
+| GET | /api/v1/analytics/quality | Data-quality review prompts for active records. |
+| GET | /api/v1/audit?limit=25 | Recent application events, maximum 100. |
+
+The health endpoint reports database schema version 2. Existing SQLite data is preserved; schema updates add audit tables and indexes without replacing observation records.
+
 ## Architecture
 
 ~~~text
