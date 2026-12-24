@@ -55,3 +55,31 @@
 - Add approved data connectors only after data ownership, privacy, and security requirements are defined.
 - Create backup/release tags once a tag-writing capability is available.
 
+
+## Phase 2 — advanced development
+
+### Completed implementation
+- [x] Created backup-phase-2-before-agent at the phase-1 release commit.
+- [x] Added schema version 2 and additive audit table/index migration.
+- [x] Added transactionally recorded synthetic seed, observation creation, and status-change events.
+- [x] Added SQLite update/delete triggers to protect audit rows against ordinary application statements.
+- [x] Added 7–90 day UTC daily aggregate trends, including zero-activity days.
+- [x] Added active-record data-quality prompts for stale age, low confidence, missing source category, and possible duplicates.
+- [x] Added /api/v1/analytics/trends, /api/v1/analytics/quality, and /api/v1/audit endpoints.
+- [x] Added dashboard trend chart, date-window selector, review integrity panel, and recent activity feed.
+- [x] Added tests for analytics, quality flags, audit atomicity, append-only triggers, API validation, and UI section delivery.
+- [x] Documented audit attribution and integrity limitations.
+
+### Verification pending
+- [ ] Complete the Python 3.11, 3.12, and 3.13 test matrix.
+- [ ] Complete container build/start/health/dashboard smoke checks.
+- [ ] Address verified CI failures, if any.
+- [ ] Update release status after the final CI run.
+
+### Phase 2 interpretation and security limits
+- Activity trends count recorded observations by UTC occurrence date; they are not forecasts.
+- Data-quality checks are review prompts, not definitive error detection.
+- Possible duplicates are grouped by coarse sector, category, and UTC day only; no individual/entity resolution is performed.
+- Audit actor labels are unattributed because this prototype has no authentication. The SQLite triggers deter ordinary application updates/deletes but are not tamper-proof against database owners.
+- The application remains local-only and is not ready for public, multi-user, or classified deployment.
+
