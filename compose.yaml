@@ -1,0 +1,29 @@
+services:
+  brain:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    init: true
+    restart: unless-stopped
+    environment:
+      BRAIN_HOST: 0.0.0.0
+      BRAIN_PORT: 8000
+      BRAIN_DB_PATH: /app/data/brain.sqlite3
+      BRAIN_SEED_DEMO: ${BRAIN_SEED_DEMO:-true}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - brain-data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3).read()"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  brain-data:

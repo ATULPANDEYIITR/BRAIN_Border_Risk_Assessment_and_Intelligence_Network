@@ -7,7 +7,7 @@
 - Starting commit: 5ee56b17274c910be20dcac17b0fa2f32e0bb3a4
 - Preservation: branch backup-before-agent created at the starting commit.
 - Access: connected GitHub identity has push/admin permission; branch is not protected.
-- Baseline: scaffold only; placeholder entry point, empty dependency list, and a no-op test. No issues, pull requests, or configured workflow was found.
+- Baseline: scaffold only; placeholder entry point, empty dependency list, and a no-op test. No issues or pull requests were present.
 - Environment limitation: local clone is unavailable because the execution environment cannot resolve github.com. The connected GitHub API supports repository writes. No dedicated tag-creation action is exposed, so the backup branch is the available preservation reference.
 
 ## Completed
@@ -15,28 +15,31 @@
 - [x] Verified repository identity, default branch, and write permission.
 - [x] Captured the original main commit and created backup-before-agent.
 - [x] Read all tracked source files, test file, root inventory, and recent commit history.
-- [x] Added this plan and progress tracker.
+- [x] Added PLAN.md and this progress tracker.
+- [x] Implemented the domain model, strict validation, transparent risk indicator, SQLite persistence, and synthetic fixtures.
+- [x] Implemented local HTTP server, versioned JSON API, security headers, and request bounds.
+- [x] Implemented responsive dashboard, accessible form, filters, and human status-review workflow.
+- [x] Added domain, repository, HTTP integration, and CLI tests.
+- [x] Added CI for Python 3.11, 3.12, and 3.13.
+- [x] Added non-root Docker and loopback-only Compose configuration.
+- [x] Updated README, CHANGELOG, SECURITY, .env.example, .gitignore, and requirements.txt.
 
-## Pending
+## Pending verification
 
-- [ ] Implement validated domain model and transparent scoring.
-- [ ] Implement SQLite persistence and clearly marked synthetic examples.
-- [ ] Implement local HTTP server and JSON API.
-- [ ] Implement responsive, accessible dashboard.
-- [ ] Replace placeholder test with unit and HTTP integration coverage.
-- [ ] Add CI, security/deployment configuration, and complete docs.
-- [ ] Inspect remote workflow results and fix any failures.
-- [ ] Verify final main commit and compare it with the preserved starting state.
+- [ ] Inspect remote GitHub Actions results and fix any failures.
+- [ ] Verify the final main commit and compare it with the preserved starting state.
+- [ ] Verify a fresh checkout through CI and record the result.
 - [ ] Create a release tag if a supported tag-writing route becomes available.
 
-## Decisions
+## Decisions and boundaries
 
-- Use Python standard library only to keep installation deterministic and avoid unnecessary dependency exposure.
-- Default to loopback binding and local SQLite. No externally reachable unauthenticated deployment will be enabled.
+- Use Python standard library only; no third-party runtime dependencies.
+- Default to loopback binding and local SQLite. No externally reachable unauthenticated deployment is enabled.
 - Limit the data model to coarse operational observations and exclude personal identifiers, biometrics, precise coordinates, and individual tracking.
-- Treat all sample records as synthetic. Risk indicators are explainable triage heuristics, not validated predictions or automated decisions.
+- Treat all sample records as synthetic. Risk scores are explainable triage heuristics, not validated predictions or automated decisions.
 - Use direct GitHub API commits on main, since local Git network access is unavailable and the repository branch is unprotected.
+- Docker Compose binds host port 8000 to 127.0.0.1 only. The container's internal listener uses 0.0.0.0 for port publishing.
 
 ## Next steps
 
-Implement the domain, repository, HTTP API, frontend, tests, CI, and operational documentation. Run the remote CI workflow after pushing and record the actual result here.
+Check CI status and logs, resolve any verified defects with follow-up commits, then record final completion status and any limitations.

@@ -6,17 +6,17 @@ BRAIN (Border Risk Assessment and Intelligence Network) is a local-first, human-
 
 ## Definition of done
 
-- [ ] A documented local application starts from the repository root with Python's standard library only.
-- [ ] A responsive, accessible dashboard presents summary indicators, an observation register, filters, and a safe observation-entry workflow.
-- [ ] A versioned JSON API exposes health, summary, observation listing/creation, and status review.
-- [ ] Input validation, bounded request sizes, safe SQL parameterization, security headers, and local-only defaults are implemented.
-- [ ] SQLite persistence is initialized safely; synthetic demo records are clearly identified and never mixed with user-submitted data as real events.
-- [ ] Risk indicators are deterministic, explainable, and explicitly labelled as triage aids rather than predictions.
-- [ ] Automated unit, repository, and HTTP integration tests cover normal and invalid paths.
-- [ ] CI runs tests and compile checks on supported Python versions.
-- [ ] README, CHANGELOG, SECURITY, .env.example, .gitignore, and deployment guidance are complete.
-- [ ] A fresh checkout can be installed/run using only documented steps; the CI result is checked.
-- [ ] No secrets, personal data, precise tracking, biometric identification, or tactical targeting capabilities are introduced.
+- [x] A documented local application starts from the repository root with Python's standard library only.
+- [x] A responsive, accessible dashboard presents summary indicators, an observation register, filters, and a safe observation-entry workflow.
+- [x] A versioned JSON API exposes health, summary, observation listing/creation, and status review.
+- [x] Input validation, bounded request sizes, safe SQL parameterization, security headers, and local-only defaults are implemented.
+- [x] SQLite persistence is initialized safely; synthetic demo records are clearly identified and never mixed with user-submitted data as real events.
+- [x] Risk indicators are deterministic, explainable, and explicitly labelled as triage aids rather than predictions.
+- [x] Automated unit, repository, and HTTP integration tests cover normal and invalid paths.
+- [x] CI runs tests and compile checks on supported Python versions.
+- [x] README, CHANGELOG, SECURITY, .env.example, .gitignore, and deployment guidance are complete.
+- [ ] A fresh checkout can be installed/run using only documented steps; verify through CI and documented commands.
+- [x] No secrets, personal data, precise tracking, biometric identification, or tactical targeting capabilities are introduced.
 
 ## Prioritized milestones
 

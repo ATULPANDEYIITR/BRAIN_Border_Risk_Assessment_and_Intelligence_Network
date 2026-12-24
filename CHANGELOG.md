@@ -1,0 +1,21 @@
+# Changelog
+
+All notable project changes are documented here.
+
+## [1.0.0] - 2026-12-24
+
+### Added
+- Local-first BRAIN dashboard with responsive overview and observation register.
+- SQLite persistence and clearly identified synthetic demo scenarios.
+- Versioned JSON health, summary, list, create, and status-update endpoints.
+- Validated observation schema and transparent four-factor triage indicator.
+- Human review workflow with open, review, and closed states.
+- Security headers, bounded JSON requests, parameterised database queries, and loopback-first defaults.
+- Unit and HTTP integration tests.
+- GitHub Actions CI, non-root Docker image, and loopback-only Compose deployment.
+- Product, architecture, setup, security, and troubleshooting documentation.
+
+### Security and scope
+- Excludes personal identification, biometric processing, precise coordinates, individual tracking, and automated enforcement decisions.
+- No third-party runtime dependencies or external data feeds.
+- Documents the prototype's lack of authentication and production-network controls.
