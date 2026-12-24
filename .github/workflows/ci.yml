@@ -35,3 +35,35 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Verify command-line entry point
         run: python main.py --help
+
+  container-smoke:
+    name: Build and smoke-test container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Build image
+        run: docker build --tag brain-ci:local .
+      - name: Start container
+        run: docker run --detach --name brain-ci -p 127.0.0.1:18000:8000 brain-ci:local
+      - name: Verify health and dashboard
+        shell: bash
+        run: |
+          set -euo pipefail
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:18000/api/v1/health > /tmp/brain-health.json; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          python -c "import json; data=json.load(open('/tmp/brain-health.json')); assert data['status'] == 'ok'"
+          curl --fail --silent http://127.0.0.1:18000/ | grep -q "Situation overview"
+      - name: Remove smoke-test container
+        if: always()
+        run: docker rm --force brain-ci || true
