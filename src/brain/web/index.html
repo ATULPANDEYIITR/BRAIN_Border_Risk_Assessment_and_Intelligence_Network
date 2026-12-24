@@ -28,6 +28,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h12M8 12h12M8 19h12"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg>
           <span>Observation register</span>
         </a>
+        <a class="nav-item" href="#analytics">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-5 3 2 5-7"/></svg>
+          <span>Advanced analytics</span>
+        </a>
         <a class="nav-item" href="#methodology">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7z"/><path d="m9 12 2 2 4-4"/></svg>
           <span>Method &amp; safeguards</span>
@@ -121,6 +125,48 @@
             </div>
             <div class="panel-footnote">Categories describe events, not people.</div>
           </article>
+        </section>
+
+        <section id="analytics" class="advanced-grid">
+          <article class="panel trend-panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">TEMPORAL ANALYSIS</div><h3>Activity trends</h3></div>
+              <div class="range-switch" id="trend-range-buttons" role="group" aria-label="Trend time window">
+                <button class="range-button" type="button" data-days="7" aria-pressed="false">7D</button>
+                <button class="range-button selected" type="button" data-days="30" aria-pressed="true">30D</button>
+                <button class="range-button" type="button" data-days="90" aria-pressed="false">90D</button>
+              </div>
+            </div>
+            <p class="panel-description" id="trend-caption">Daily observations by occurrence date.</p>
+            <div class="trend-chart-wrap">
+              <svg id="trend-chart" class="trend-chart" viewBox="0 0 760 220" role="img" aria-label="Daily observation trend chart">
+                <text x="380" y="112" text-anchor="middle" class="chart-empty">Loading trend data…</text>
+              </svg>
+            </div>
+            <div class="trend-legend"><span class="trend-legend-dot"></span>Recorded observations <span class="trend-note">UTC occurrence date · no forecast</span></div>
+          </article>
+
+          <article class="panel quality-panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">DATA GOVERNANCE</div><h3>Review integrity</h3></div>
+              <span class="panel-tag" id="quality-scope">ACTIVE RECORDS</span>
+            </div>
+            <p class="panel-description">Automated checks surface records that may need human validation.</p>
+            <div id="quality-metrics" class="quality-metrics" aria-live="polite">
+              <div class="loading-line">Checking record quality…</div>
+            </div>
+            <p class="quality-disclaimer" id="quality-disclaimer">Flags are review prompts, not proof of error.</p>
+          </article>
+        </section>
+
+        <section class="panel audit-panel">
+          <div class="panel-heading audit-heading">
+            <div><div class="section-kicker">TRACEABILITY</div><h3>Recent review activity</h3><p class="panel-description">Append-only application event history. Operator identity is not authenticated by this prototype.</p></div>
+            <span class="panel-tag">LATEST EVENTS</span>
+          </div>
+          <div id="audit-events" class="audit-events" aria-live="polite">
+            <div class="loading-line">Loading review history…</div>
+          </div>
         </section>
 
         <section id="observations" class="panel register-panel">

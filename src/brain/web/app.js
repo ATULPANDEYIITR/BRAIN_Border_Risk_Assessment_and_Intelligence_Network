@@ -1,7 +1,7 @@
 "use strict";
 
 const API = "/api/v1";
-const state = { observations: [], summary: null, busy: false };
+const state = { observations: [], summary: null, busy: false, trendDays: 30 };
 const byId = (id) => document.getElementById(id);
 
 function textNode(tag, className, value) {
@@ -185,6 +185,131 @@ function renderObservations(items) {
   });
 }
 
+function svgElement(name, attributes) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+  Object.entries(attributes || {}).forEach(([key, value]) => node.setAttribute(key, String(value)));
+  return node;
+}
+
+function renderTrends(data) {
+  const svg = byId("trend-chart");
+  svg.replaceChildren();
+  const points = data.points || [];
+  const width = 760, height = 220, left = 38, right = 738, top = 18, bottom = 172;
+  const maximum = Math.max(1, ...points.map((item) => Number(item.total || 0)));
+  [0, 0.5, 1].forEach((fraction) => {
+    const y = bottom - fraction * (bottom - top);
+    svg.appendChild(svgElement("line", { x1: left, y1: y, x2: right, y2: y, class: "chart-gridline" }));
+    const label = svgElement("text", { x: 25, y: y + 4, "text-anchor": "end", class: "chart-axis-label" });
+    label.textContent = String(Math.round(maximum * fraction));
+    svg.appendChild(label);
+  });
+  const coordinates = points.map((item, index) => {
+    const x = points.length <= 1 ? (left + right) / 2 : left + (index / (points.length - 1)) * (right - left);
+    const y = bottom - (Number(item.total || 0) / maximum) * (bottom - top);
+    return { x, y, item };
+  });
+  const path = coordinates.map((point, index) => (index ? "L" : "M") + point.x.toFixed(1) + " " + point.y.toFixed(1)).join(" ");
+  if (coordinates.length) {
+    const area = path + " L " + right + " " + bottom + " L " + left + " " + bottom + " Z";
+    svg.appendChild(svgElement("path", { d: area, class: "chart-area" }));
+    svg.appendChild(svgElement("path", { d: path, class: "chart-line" }));
+  } else {
+    const empty = svgElement("text", { x: width / 2, y: 110, "text-anchor": "middle", class: "chart-empty" });
+    empty.textContent = "No observations in this period";
+    svg.appendChild(empty);
+  }
+  if (coordinates.length) {
+    [0, Math.floor((coordinates.length - 1) / 2), coordinates.length - 1].forEach((index) => {
+      const point = coordinates[index];
+      const circle = svgElement("circle", { cx: point.x, cy: point.y, r: 4, class: "chart-point" });
+      const title = svgElement("title");
+      title.textContent = point.item.date + ": " + point.item.total + " observations";
+      circle.appendChild(title);
+      svg.appendChild(circle);
+    });
+    const first = coordinates[0].item.date;
+    const last = coordinates[coordinates.length - 1].item.date;
+    const leftLabel = svgElement("text", { x: left, y: 202, class: "chart-axis-label" });
+    leftLabel.textContent = first.slice(5);
+    const rightLabel = svgElement("text", { x: right, y: 202, "text-anchor": "end", class: "chart-axis-label" });
+    rightLabel.textContent = last.slice(5);
+    svg.appendChild(leftLabel);
+    svg.appendChild(rightLabel);
+  }
+  byId("trend-caption").textContent =
+    data.observations + " observations · " + data.active_observations +
+    " currently active · " + data.from + " to " + data.to;
+  document.querySelectorAll(".range-button").forEach((button) => {
+    const selected = Number(button.dataset.days) === state.trendDays;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", selected ? "true" : "false");
+  });
+}
+
+function renderQuality(report) {
+  const root = byId("quality-metrics");
+  root.replaceChildren();
+  const flags = report.flags || {};
+  const metrics = [
+    ["stale_active", "Stale active records", "Review age and current relevance"],
+    ["low_confidence", "Low confidence", "Below 0.50 analyst confidence"],
+    ["missing_source_label", "Missing source label", "Provenance category not supplied"],
+    ["duplicate_candidate_groups", "Possible duplicate groups", "Same sector, category and UTC day"]
+  ];
+  metrics.forEach(([key, label, detail]) => {
+    const row = textNode("div", "quality-row", "");
+    const copy = textNode("div", "quality-copy", "");
+    copy.appendChild(textNode("strong", "", label));
+    copy.appendChild(textNode("small", "", detail));
+    row.appendChild(copy);
+    const count = Number(flags[key] || 0);
+    const value = textNode("span", "quality-count" + (count ? " has-flags" : ""), count);
+    value.setAttribute("aria-label", count + " " + label.toLowerCase());
+    row.appendChild(value);
+    root.appendChild(row);
+  });
+  byId("quality-scope").textContent = report.checked_active + " ACTIVE CHECKED";
+  byId("quality-disclaimer").textContent = report.disclaimer;
+}
+
+function renderAudit(events) {
+  const root = byId("audit-events");
+  root.replaceChildren();
+  if (!events.length) {
+    root.appendChild(textNode("p", "loading-line", "No review activity has been recorded yet."));
+    return;
+  }
+  events.slice(0, 8).forEach((event) => {
+    const row = textNode("div", "audit-event", "");
+    const mark = textNode("span", "audit-mark " + (event.event_type === "status_changed" ? "audit-status" : "audit-created"),
+      event.event_type === "status_changed" ? "↻" : "＋");
+    mark.setAttribute("aria-hidden", "true");
+    row.appendChild(mark);
+    const copy = textNode("div", "audit-copy", "");
+    const description = event.event_type === "status_changed"
+      ? statusLabel(event.previous_status) + " → " + statusLabel(event.new_status)
+      : event.event_type === "seeded" ? "Synthetic demo record added" : "Observation registered";
+    copy.appendChild(textNode("strong", "", description));
+    copy.appendChild(textNode("small", "", event.sector + " · " + categoryLabel(event.category) + " · record #" + event.observation_id));
+    row.appendChild(copy);
+    const time = textNode("time", "audit-time", formatDate(event.event_at));
+    time.dateTime = event.event_at;
+    row.appendChild(time);
+    root.appendChild(row);
+  });
+}
+
+async function refreshTrendRange(days) {
+  state.trendDays = days;
+  try {
+    const result = await request("/analytics/trends?days=" + days);
+    renderTrends(result);
+  } catch (error) {
+    notify(error.message, true);
+  }
+}
+
 async function loadDashboard() {
   if (state.busy) return;
   state.busy = true;
@@ -192,10 +317,16 @@ async function loadDashboard() {
   try {
     const results = await Promise.all([
       request("/summary"),
-      request("/observations?limit=100")
+      request("/observations?limit=100"),
+      request("/analytics/trends?days=" + state.trendDays),
+      request("/analytics/quality"),
+      request("/audit?limit=25")
     ]);
     renderSummary(results[0]);
     renderObservations(results[1].items || []);
+    renderTrends(results[2]);
+    renderQuality(results[3]);
+    renderAudit(results[4].items || []);
   } catch (error) {
     notify(error.message, true);
   } finally {
@@ -276,6 +407,11 @@ async function submitObservation(event) {
 
 function bindEvents() {
   byId("refresh-button").addEventListener("click", loadDashboard);
+  byId("trend-range-buttons").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-days]");
+    if (!button) return;
+    refreshTrendRange(Number(button.dataset.days));
+  });
   byId("open-dialog-button").addEventListener("click", openDialog);
   byId("register-add-button").addEventListener("click", openDialog);
   byId("close-dialog-button").addEventListener("click", closeDialog);
