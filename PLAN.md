@@ -33,3 +33,16 @@ BRAIN (Border Risk Assessment and Intelligence Network) is a local-first, human-
 - Risk scores are transparent prioritization heuristics and require qualified human review. They must not be used for enforcement, targeting, or decisions about individuals.
 - No external data provider, paid service, cloud account, or deployment credential is assumed.
 - The application is not internet-facing or production-hardened; authentication, role-based access, TLS, audit identity, retention policy, and independent security review are prerequisites for operational deployment.
+
+## Phase 2 — advanced analytical capabilities
+
+- [x] Preserve the phase-1 completion state on backup-phase-2-before-agent.
+- [x] Add daily aggregate trend series with bounded 7–90 day windows.
+- [x] Add data-quality review flags with reviewer guidance.
+- [x] Add transactionally written application event history for create/status transitions.
+- [x] Guard audit rows against application-level UPDATE and DELETE statements.
+- [x] Add dashboard trend, quality, and activity views.
+- [x] Add API, repository, and HTTP integration coverage for phase-2 features.
+- [x] Document interpretation limits and unauthenticated audit attribution.
+- [ ] Verify the phase-2 full CI matrix and container smoke test before declaring release complete.
+
