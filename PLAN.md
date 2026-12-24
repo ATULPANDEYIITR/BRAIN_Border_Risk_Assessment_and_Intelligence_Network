@@ -13,18 +13,18 @@ BRAIN (Border Risk Assessment and Intelligence Network) is a local-first, human-
 - [x] SQLite persistence is initialized safely; synthetic demo records are clearly identified and never mixed with user-submitted data as real events.
 - [x] Risk indicators are deterministic, explainable, and explicitly labelled as triage aids rather than predictions.
 - [x] Automated unit, repository, and HTTP integration tests cover normal and invalid paths.
-- [x] CI runs tests and compile checks on supported Python versions.
+- [x] CI runs tests and compile checks on Python 3.11, 3.12, and 3.13.
 - [x] README, CHANGELOG, SECURITY, .env.example, .gitignore, and deployment guidance are complete.
-- [ ] A fresh checkout can be installed/run using only documented steps; verify through CI and documented commands.
+- [x] A fresh GitHub-hosted checkout can compile, test, run the CLI smoke check, build the container, start the service, and verify the HTTP health/dashboard routes.
 - [x] No secrets, personal data, precise tracking, biometric identification, or tactical targeting capabilities are introduced.
 
 ## Prioritized milestones
 
-1. **Preserve and baseline** — record the starting commit, inspect source/configuration/history, and retain a backup reference.
-2. **Core domain and persistence** — define validated observation schema, transparent risk scoring, SQLite repository, and synthetic demo fixtures.
-3. **Application and UX** — deliver local HTTP/JSON API and a polished responsive dashboard with accessible interaction patterns.
-4. **Quality and hardening** — exercise domain, database, and HTTP integration paths; add input bounds, safe output handling, and security headers.
-5. **Delivery** — add reproducible CI/container configuration and operational documentation; verify remote checks and record any environment limitations.
+1. **Preserve and baseline** — completed. The original commit is retained on branch backup-before-agent.
+2. **Core domain and persistence** — completed. Validated observation schema, transparent triage score, SQLite repository, and synthetic demo fixtures are implemented.
+3. **Application and UX** — completed. Local HTTP/JSON API and responsive dashboard with accessible interactions are implemented.
+4. **Quality and hardening** — completed for the local prototype. Unit, repository, and HTTP integration coverage passes; bounded inputs, safe output handling, parameterised SQL, and security headers are present.
+5. **Delivery** — completed for repository and container CI. Operational documentation and Docker/Compose setup are committed; live hosting and tags remain unavailable because no deployment credentials or tag-writing action are exposed.
 
 ## Explicit operating assumptions
 
@@ -32,3 +32,4 @@ BRAIN (Border Risk Assessment and Intelligence Network) is a local-first, human-
 - The prototype handles only coarse sector labels and non-identifying summaries. Users must not enter names, identifiers, precise coordinates, or sensitive source material.
 - Risk scores are transparent prioritization heuristics and require qualified human review. They must not be used for enforcement, targeting, or decisions about individuals.
 - No external data provider, paid service, cloud account, or deployment credential is assumed.
+- The application is not internet-facing or production-hardened; authentication, role-based access, TLS, audit identity, retention policy, and independent security review are prerequisites for operational deployment.
