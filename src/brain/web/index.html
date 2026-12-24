@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1423">
+  <meta name="description" content="BRAIN is a local-first, human-supervised operational observation review dashboard.">
+  <title>BRAIN | Situation overview</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2318b6a4'/%3E%3Cpath d='M18 15h17a13 13 0 0 1 8 23 12 12 0 0 1-8 21H18z' fill='none' stroke='white' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="/" aria-label="BRAIN home">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span class="brand-copy"><strong>BRAIN</strong><small>INTELLIGENCE NETWORK</small></span>
+      </a>
+
+      <div class="side-caption">WORKSPACE</div>
+      <nav class="nav-list">
+        <a class="nav-item active" href="#overview" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span><span class="nav-indicator"></span>
+        </a>
+        <a class="nav-item" href="#observations">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h12M8 12h12M8 19h12"/><circle cx="4" cy="5" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="19" r="1"/></svg>
+          <span>Observation register</span>
+        </a>
+        <a class="nav-item" href="#methodology">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Method &amp; safeguards</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="side-note">
+        <span class="note-icon" aria-hidden="true">i</span>
+        <div><strong>Human-led review</strong><p>Indicators support prioritisation. They do not make decisions.</p></div>
+      </div>
+      <div class="sidebar-bottom">
+        <span class="live-dot"></span><span>LOCAL INSTANCE</span>
+        <span class="version-label">v1.0.0</span>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-title">
+          <div class="breadcrumbs"><span>WORKSPACE</span><span class="crumb-slash">/</span><strong>OVERVIEW</strong></div>
+          <h1>Situation overview</h1>
+          <p>Aggregated operational observations · human-supervised triage</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="system-state"><span class="live-dot"></span><span>ALL SYSTEMS NOMINAL</span></div>
+          <button class="icon-button" id="refresh-button" type="button" aria-label="Refresh dashboard" title="Refresh dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg>
+          </button>
+          <button class="button button-primary" id="open-dialog-button" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>New observation</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="overview" class="dashboard-content">
+        <section class="intro-row">
+          <div>
+            <div class="section-kicker"><span class="kicker-line"></span> OPERATIONAL PICTURE</div>
+            <h2>Risk at a glance</h2>
+            <p class="section-subtitle">A consolidated view of the current review queue.</p>
+          </div>
+          <div class="snapshot-meta"><span class="snapshot-icon" aria-hidden="true">◷</span><span>LAST REFRESHED</span><strong id="last-refreshed">—</strong></div>
+        </section>
+
+        <section class="metric-grid" aria-label="Observation summary">
+          <article class="metric-card metric-primary">
+            <div class="metric-top"><span>ACTIVE OBSERVATIONS</span><span class="metric-icon icon-teal" aria-hidden="true">◎</span></div>
+            <div class="metric-value" id="metric-active">—</div>
+            <div class="metric-foot"><span class="metric-dot dot-teal"></span><span>Open + in review</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>HIGH PRIORITY</span><span class="metric-icon icon-orange" aria-hidden="true">△</span></div>
+            <div class="metric-value" id="metric-priority">—</div>
+            <div class="metric-foot"><span class="metric-dot dot-orange"></span><span>High and critical bands</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>IN REVIEW</span><span class="metric-icon icon-blue" aria-hidden="true">⌕</span></div>
+            <div class="metric-value" id="metric-review">—</div>
+            <div class="metric-foot"><span class="metric-dot dot-blue"></span><span>Awaiting reviewer action</span></div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-top"><span>AVERAGE TRIAGE SCORE</span><span class="metric-icon icon-violet" aria-hidden="true">↗</span></div>
+            <div class="metric-value" id="metric-average">—<small>/100</small></div>
+            <div class="metric-foot"><span class="metric-dot dot-violet"></span><span>Active observations only</span></div>
+          </article>
+        </section>
+
+        <section class="insight-grid">
+          <article class="panel risk-panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">DISTRIBUTION</div><h3>Priority bands</h3></div>
+              <span class="panel-tag">ACTIVE QUEUE</span>
+            </div>
+            <p class="panel-description">Observations grouped by the transparent triage indicator.</p>
+            <div class="band-list" id="risk-distribution" aria-live="polite">
+              <div class="loading-line">Loading priority bands…</div>
+            </div>
+            <div class="panel-footnote"><span class="legend-dot"></span> Scores are review aids, not probability estimates.</div>
+          </article>
+
+          <article class="panel category-panel">
+            <div class="panel-heading">
+              <div><div class="section-kicker">SIGNAL MIX</div><h3>Observation categories</h3></div>
+              <span class="panel-tag">ACTIVE QUEUE</span>
+            </div>
+            <p class="panel-description">Current observations by operational theme.</p>
+            <div class="category-list" id="category-distribution" aria-live="polite">
+              <div class="loading-line">Loading categories…</div>
+            </div>
+            <div class="panel-footnote">Categories describe events, not people.</div>
+          </article>
+        </section>
+
+        <section id="observations" class="panel register-panel">
+          <div class="register-heading">
+            <div><div class="section-kicker">REVIEW WORKFLOW</div><h3>Observation register</h3><p class="panel-description">Recent records, ordered by occurrence time.</p></div>
+            <div class="register-actions"><span id="record-count" class="record-count">— records</span><button class="button button-secondary" id="register-add-button" type="button">＋ Add observation</button></div>
+          </div>
+          <div class="filter-row">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+              <span class="sr-only">Search observations</span>
+              <input id="search-input" type="search" placeholder="Search sector or note…" autocomplete="off">
+            </label>
+            <label class="filter-select"><span class="sr-only">Filter by status</span><select id="status-filter"><option value="">All statuses</option><option value="open">Open</option><option value="review">In review</option><option value="closed">Closed</option></select></label>
+            <label class="filter-select"><span class="sr-only">Filter by category</span><select id="category-filter"><option value="">All categories</option><option value="infrastructure">Infrastructure</option><option value="environment">Environment</option><option value="mobility">Mobility</option><option value="logistics">Logistics</option><option value="public_safety">Public safety</option><option value="other">Other</option></select></label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">OBSERVATION</th><th scope="col">CATEGORY</th><th scope="col">OCCURRED</th><th scope="col">TRIAGE</th><th scope="col">STATUS</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody id="observation-rows"><tr><td colspan="6" class="table-placeholder">Loading observations…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="table-footer"><span id="table-summary">Showing recent observations</span><span class="synthetic-key"><span class="synthetic-square"></span> Synthetic demo record</span></div>
+        </section>
+
+        <section id="methodology" class="methodology-grid">
+          <article class="panel method-panel">
+            <div class="section-kicker">SCORING TRANSPARENCY</div>
+            <h3>How the triage indicator works</h3>
+            <p class="panel-description">A deterministic 0–100 heuristic combines four declared factors. The score is a queue aid, not a calibrated probability or threat prediction.</p>
+            <div class="method-factors">
+              <div><span>Severity</span><strong>40%</strong><div class="factor-track"><i class="factor-40"></i></div></div>
+              <div><span>Exposure</span><strong>30%</strong><div class="factor-track"><i class="factor-30"></i></div></div>
+              <div><span>Analyst confidence</span><strong>20%</strong><div class="factor-track"><i class="factor-20"></i></div></div>
+              <div><span>Freshness</span><strong>10%</strong><div class="factor-track"><i class="factor-10"></i></div></div>
+            </div>
+          </article>
+          <article class="panel safeguard-panel">
+            <div class="safeguard-mark" aria-hidden="true">✓</div>
+            <div><div class="section-kicker">SAFE BY DESIGN</div><h3>Human judgement stays in control</h3><p class="panel-description">BRAIN stores coarse, non-personal operational notes. Do not enter names, personal identifiers, biometrics, precise coordinates, or sensitive source material. Every status change is a human action.</p></div>
+          </article>
+        </section>
+        <footer class="page-footer"><span>BRAIN · Border Risk Assessment &amp; Intelligence Network</span><span>Local-first prototype · No external data feeds</span></footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="observation-dialog" class="observation-dialog" aria-labelledby="dialog-title">
+    <form id="observation-form" method="dialog">
+      <div class="dialog-header"><div><div class="section-kicker">REGISTER A SIGNAL</div><h2 id="dialog-title">New observation</h2><p>Record a coarse, non-personal operational observation.</p></div><button class="dialog-close" type="button" id="close-dialog-button" aria-label="Close dialog">×</button></div>
+      <div class="privacy-callout"><strong>Data minimisation:</strong> Do not enter personal data, names, precise coordinates, biometrics, or sensitive source material.</div>
+      <div class="form-grid">
+        <label class="form-field full-width"><span>Sector label <b>*</b></span><input name="sector" required maxlength="48" placeholder="e.g. Northern sector"><small>Use a broad area label only.</small></label>
+        <label class="form-field"><span>Category <b>*</b></span><select name="category" required><option value="infrastructure">Infrastructure</option><option value="environment">Environment</option><option value="mobility">Mobility</option><option value="logistics">Logistics</option><option value="public_safety">Public safety</option><option value="other">Other</option></select></label>
+        <label class="form-field"><span>Occurrence time <b>*</b></span><input name="occurred_at" type="datetime-local" required></label>
+        <label class="form-field"><span>Severity <b>*</b></span><select name="severity" required><option value="1">1 · Minimal</option><option value="2">2 · Low</option><option value="3" selected>3 · Moderate</option><option value="4">4 · Significant</option><option value="5">5 · Severe</option></select></label>
+        <label class="form-field"><span>Exposure <b>*</b></span><select name="exposure" required><option value="1">1 · Limited</option><option value="2">2 · Low</option><option value="3" selected>3 · Moderate</option><option value="4">4 · Elevated</option><option value="5">5 · Broad</option></select></label>
+        <label class="form-field full-width"><span>Analyst confidence <b>*</b><output id="confidence-output" for="confidence-input">70%</output></span><input id="confidence-input" name="confidence" type="range" min="0" max="100" step="5" value="70"><small>Confidence in the quality of this observation, not in a person's identity or intent.</small></label>
+        <label class="form-field full-width"><span>Source label</span><input name="source_label" maxlength="80" placeholder="Optional non-identifying source category"></label>
+        <label class="form-field full-width"><span>Operational note</span><textarea name="description" maxlength="500" rows="3" placeholder="Brief factual summary. Avoid personal or sensitive details."></textarea><small>Maximum 500 characters. Keep notes factual and non-identifying.</small></label>
+      </div>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" id="cancel-dialog-button">Cancel</button><button class="button button-primary" type="submit" id="save-observation-button">Save observation</button></div>
+    </form>
+  </dialog>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
