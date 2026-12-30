@@ -43,10 +43,11 @@ class ServerIntegrationTests(unittest.TestCase):
     def test_health_reports_degraded_when_database_file_disappears(self):
         self.database_path.unlink()
 
-        response = self.request("/api/v1/health")
-        payload = json.loads(response.read())
+        with self.assertRaises(HTTPError) as failure:
+            self.request("/api/v1/health")
+        payload = json.loads(failure.exception.read())
 
-        self.assertEqual(response.status, 503)
+        self.assertEqual(failure.exception.code, 503)
         self.assertEqual(payload["status"], "degraded")
         self.assertEqual(payload["database"], "unavailable")
         self.assertFalse(self.database_path.exists())
