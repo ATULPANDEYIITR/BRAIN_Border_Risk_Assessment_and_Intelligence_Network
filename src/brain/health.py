@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,7 @@ def check_database(database_path: str) -> dict[str, Any]:
         raise sqlite3.OperationalError("The configured database file is unavailable.")
 
     read_only_uri = path.resolve().as_uri() + "?mode=ro"
-    with sqlite3.connect(read_only_uri, uri=True, timeout=2.0) as connection:
+    with closing(sqlite3.connect(read_only_uri, uri=True, timeout=2.0)) as connection:
         version_row = connection.execute("PRAGMA user_version").fetchone()
         schema_version = int(version_row[0]) if version_row else 0
         if schema_version != SCHEMA_VERSION:
