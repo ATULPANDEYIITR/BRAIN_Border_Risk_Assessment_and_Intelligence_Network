@@ -12,7 +12,8 @@ from src.brain.server import create_server
 class ServerIntegrationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.server = create_server("127.0.0.1", 0, str(Path(self.temp.name) / "api.sqlite3"), seed_demo=False)
+        self.database_path = Path(self.temp.name) / "api.sqlite3"
+        self.server = create_server("127.0.0.1", 0, str(self.database_path), seed_demo=False)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
         self.base = "http://127.0.0.1:{}".format(self.server.server_address[1])
@@ -33,10 +34,22 @@ class ServerIntegrationTests(unittest.TestCase):
         response = self.request("/api/v1/health")
         payload = json.loads(response.read())
         self.assertEqual(payload["status"], "ok")
+        self.assertEqual(payload["database"], "ok")
         self.assertEqual(payload["schema_version"], 2)
         self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
         self.assertEqual(response.headers["X-Frame-Options"], "DENY")
         self.assertIn("default-src 'self'", response.headers["Content-Security-Policy"])
+
+    def test_health_reports_degraded_when_database_file_disappears(self):
+        self.database_path.unlink()
+
+        response = self.request("/api/v1/health")
+        payload = json.loads(response.read())
+
+        self.assertEqual(response.status, 503)
+        self.assertEqual(payload["status"], "degraded")
+        self.assertEqual(payload["database"], "unavailable")
+        self.assertFalse(self.database_path.exists())
 
     def test_static_dashboard_includes_advanced_analytics_views(self):
         response = self.request("/")
