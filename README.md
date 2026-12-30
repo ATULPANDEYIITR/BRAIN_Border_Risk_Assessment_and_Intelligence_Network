@@ -81,11 +81,11 @@ Each component is normalised to its stated weight. The sum is rounded to an inte
 
 ## JSON API
 
-All API routes are local to the same origin and use JSON.
+All API routes are local to the same origin and use JSON. The health route performs a read-only readiness check against the configured SQLite file; it does not create a missing database. A healthy response includes `database: ok` and `schema_version: 2`. An unavailable or incompatible database returns HTTP 503 with a generic degraded status.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | /api/v1/health | Health and application version. |
+| GET | /api/v1/health | Service health, application version, database readiness, and schema version. Returns HTTP 503 when the configured SQLite database is unavailable or incompatible. |
 | GET | /api/v1/summary | Aggregate queue and risk-band counts. |
 | GET | /api/v1/observations | Recent observations, maximum 100. |
 | POST | /api/v1/observations | Validate and create a non-personal observation. |

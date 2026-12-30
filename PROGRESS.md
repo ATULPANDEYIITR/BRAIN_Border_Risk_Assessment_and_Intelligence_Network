@@ -1,5 +1,19 @@
 # Delivery progress
 
+## 2026-12-30 — readiness and dashboard reliability
+
+- Development branch: `codex/2026-12-30-readiness-hardening`.
+- Base branch: `main` at `0dd261ffd30b570a27b32f20769403860dc0ae24`.
+- Added `src/brain/health.py` with read-only SQLite schema/table readiness validation.
+- Added `tests/test_health.py` covering healthy, missing, incompatible, corrupt, and unsupported in-memory database states.
+- Updated `src/brain/server.py` so `/api/v1/health` returns HTTP 503 and a generic degraded payload when readiness fails.
+- Updated dashboard HTML, CSS, and JavaScript to display live service/database readiness instead of a static nominal indicator.
+- Extended HTTP/dashboard integration tests and API documentation.
+- Commits pushed: `66403f8036d8480c2c79f2ca48659156a4356250`, `4843e397e019e50183ef19a3993ef4439d91639a`, `2cc71a1ebfcc2e2de46b96a0193c75eaed05a5e4`.
+- CI validation for this branch is pending a pull request workflow run; no local test execution is claimed.
+
+---
+
 ## Current state
 
 - Repository: ATULPANDEYIITR/BRAIN_Border_Risk_Assessment_and_Intelligence_Network
