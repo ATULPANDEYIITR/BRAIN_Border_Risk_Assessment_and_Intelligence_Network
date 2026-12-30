@@ -58,6 +58,11 @@ class ServerIntegrationTests(unittest.TestCase):
         self.assertIn(b"Situation overview", content)
         self.assertIn(b"Activity trends", content)
         self.assertIn(b"Review integrity", content)
+        self.assertIn(b'id="service-health"', content)
+
+        script = self.request("/app.js").read()
+        self.assertIn(b"checkServiceHealth", script)
+        self.assertIn(b"window.setInterval(checkServiceHealth, 30000)", script)
 
     def test_analytics_quality_and_audit_endpoints(self):
         created = self.request("/api/v1/observations", "POST", {
