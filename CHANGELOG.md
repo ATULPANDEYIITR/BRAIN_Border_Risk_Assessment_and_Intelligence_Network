@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-30
+
+### Added
+- Read-only SQLite readiness checks that verify the expected schema and required application tables without creating or mutating a database.
+- A degraded HTTP 503 health response when the configured database is missing, corrupt, or schema-incompatible.
+- A live dashboard service indicator with accessible status announcements and a 30-second readiness refresh.
+
+### Tests
+- Added database health tests for healthy, missing, incompatible, corrupt, and unsupported in-memory database states.
+- Extended HTTP and dashboard integration coverage for degraded readiness and live health status.
+
 All notable project changes are documented here.
 
 ## [1.1.0] - 2026-12-24

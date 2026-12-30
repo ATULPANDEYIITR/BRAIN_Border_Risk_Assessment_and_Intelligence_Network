@@ -57,7 +57,10 @@
           <p>Aggregated operational observations · human-supervised triage</p>
         </div>
         <div class="topbar-actions">
-          <div class="system-state"><span class="live-dot"></span><span>ALL SYSTEMS NOMINAL</span></div>
+          <div class="system-state health-checking" id="service-health" role="status" aria-live="polite" aria-atomic="true">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="service-health-label">CHECKING DATABASE</span>
+          </div>
           <button class="icon-button" id="refresh-button" type="button" aria-label="Refresh dashboard" title="Refresh dashboard">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg>
           </button>

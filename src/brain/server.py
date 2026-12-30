@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from . import __version__
 from .domain import CATEGORIES, STATUSES, ValidationError, normalize_observation, present_observation
+from .health import check_database
 from .repository import ObservationRepository
 
 WEB_ROOT = Path(__file__).parent / "web"
@@ -120,7 +121,22 @@ def create_server(host="127.0.0.1", port=8000, database_path="data/brain.sqlite3
                 self._serve_static("app.js")
                 return
             if path == "/api/v1/health":
-                self._send_json(200, {"status": "ok", "service": "BRAIN", "version": __version__, "schema_version": 2})
+                try:
+                    database_health = check_database(repository.database_path)
+                except (OSError, sqlite3.Error):
+                    self._send_json(503, {
+                        "status": "degraded",
+                        "service": "BRAIN",
+                        "version": __version__,
+                        "database": "unavailable",
+                    })
+                    return
+                self._send_json(200, {
+                    "status": "ok",
+                    "service": "BRAIN",
+                    "version": __version__,
+                    **database_health,
+                })
                 return
             if path == "/api/v1/summary":
                 self._send_json(200, repository.get_summary())

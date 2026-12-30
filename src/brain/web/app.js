@@ -310,6 +310,32 @@ async function refreshTrendRange(days) {
   }
 }
 
+async function checkServiceHealth() {
+  const indicator = byId("service-health");
+  const label = byId("service-health-label");
+  if (!indicator || !label) return;
+
+  indicator.classList.remove("health-ready", "health-degraded");
+  indicator.classList.add("health-checking");
+  label.textContent = "CHECKING DATABASE";
+  try {
+    const health = await request("/health");
+    const ready = health.status === "ok" && health.database === "ok";
+    indicator.classList.toggle("health-ready", ready);
+    indicator.classList.toggle("health-degraded", !ready);
+    indicator.classList.remove("health-checking");
+    label.textContent = ready ? "DATABASE READY" : "SERVICE DEGRADED";
+    indicator.setAttribute("aria-label", ready
+      ? "BRAIN service and database are ready"
+      : "BRAIN service or database is degraded");
+  } catch (_) {
+    indicator.classList.remove("health-checking", "health-ready");
+    indicator.classList.add("health-degraded");
+    label.textContent = "SERVICE UNAVAILABLE";
+    indicator.setAttribute("aria-label", "BRAIN service is unavailable");
+  }
+}
+
 async function loadDashboard() {
   if (state.busy) return;
   state.busy = true;
@@ -447,5 +473,7 @@ function bindEvents() {
 
 document.addEventListener("DOMContentLoaded", () => {
   bindEvents();
+  checkServiceHealth();
+  window.setInterval(checkServiceHealth, 30000);
   loadDashboard();
 });

@@ -58,6 +58,10 @@ a { color: inherit; text-decoration: none; }
 .topbar-title p { color: var(--muted); font-size: 11px; margin: 0; }
 .topbar-actions { display: flex; align-items: center; gap: 13px; }
 .system-state { color: #9ab2c7; letter-spacing: .08em; font-size: 8px; font-weight: 750; display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.health-checking .live-dot { background: #9aabc0; box-shadow: 0 0 0 3px rgba(154,171,192,.12); }
+.health-ready .live-dot { background: var(--teal); box-shadow: 0 0 0 3px rgba(53,208,180,.14); }
+.health-degraded .live-dot { background: #ff788e; box-shadow: 0 0 0 3px rgba(255,120,142,.14); }
+.health-degraded { color: #ff9aaa; }
 .icon-button, .dialog-close { cursor: pointer; border: 1px solid var(--line); background: #142237; color: #a9bbcc; border-radius: 8px; width: 38px; height: 38px; display: grid; place-items: center; }
 .icon-button:hover, .dialog-close:hover { border-color: #47627b; color: var(--text); }
 .button { min-height: 38px; border-radius: 7px; padding: 0 14px; display: inline-flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer; border: 1px solid transparent; font-size: 11px; font-weight: 750; transition: transform .15s ease, filter .15s ease, border-color .15s ease; }
