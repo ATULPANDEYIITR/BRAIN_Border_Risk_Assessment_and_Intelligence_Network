@@ -11,8 +11,6 @@
 - Added database health tests for healthy, missing, incompatible, corrupt, and unsupported in-memory database states.
 - Extended HTTP and dashboard integration coverage for degraded readiness and live health status.
 
-# Changelog
-
 All notable project changes are documented here.
 
 ## [1.1.0] - 2026-12-24
